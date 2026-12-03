@@ -1,0 +1,4 @@
+.pio/
+.vscode/
+include/owm_credentials.h
+tools/_cache/
