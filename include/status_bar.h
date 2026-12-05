@@ -9,7 +9,7 @@
 constexpr int STATUS_BAR_H = 64;
 
 // Екрани застосунку. Перелік тут, бо кнопки верхнього рядка ведуть саме на них.
-enum ScreenId { SCR_NONE = -1, SCR_WEATHER = 0, SCR_ALERTS, SCR_WIFI, SCR_TIME, SCR_REGION };
+enum ScreenId { SCR_NONE = -1, SCR_WEATHER = 0, SCR_ALERTS, SCR_WIFI, SCR_TIME, SCR_REGION, SCR_DEYE };
 
 // Малює рядок. current: який екран відкритий (його кнопка підсвічується, а кнопка
 // «Тривоги» на екрані тривог стає «Погода»).

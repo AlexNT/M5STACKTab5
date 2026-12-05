@@ -1,6 +1,6 @@
 // Верхній рядок екрана. Опис у include/status_bar.h.
 //
-// Розмітка по x (екран 1280): назва 16..280, кнопки 290..660, дата і час до 1040,
+// Розмітка по x (екран 1280): назва 16..280, кнопки 290..704, дата і час до 1040,
 // WiFi 1052..1094, батарея 1106..1272.
 
 #include "status_bar.h"
@@ -10,9 +10,12 @@
 #include "owm_credentials.h"
 #include "time_service.h"
 
-static const UiButton BTN_MODE = {290, 10, 140, 44};  // Тривоги / Погода
-static const UiButton BTN_WIFI = {438, 10, 110, 44};
-static const UiButton BTN_TIME = {556, 10, 100, 44};
+// Ширини під підписи 24 px: «Тривоги» 111 px, «WiFi» 58, «Час» 49, «Deye» ~70; кнопки закінчуються
+// на x 704, а дата праворуч починається з ~709 (216 px до часу, що закінчується на 1040)
+static const UiButton BTN_MODE = {290, 10, 130, 44};  // Тривоги / Погода
+static const UiButton BTN_WIFI = {428, 10, 90, 44};
+static const UiButton BTN_TIME = {526, 10, 80, 44};
+static const UiButton BTN_DEYE = {614, 10, 90, 44};
 
 // Стовпчики сили сигналу: 5 рівнів по 20 дБм, як в оригіналі
 static void DrawRSSI(int x, int y, int rssi, bool connected) {
@@ -88,6 +91,7 @@ void DrawStatusBar(const String &title, ScreenId current) {
   DrawButton(BTN_MODE, current == SCR_ALERTS ? TXT_SWITCH_TO_WEATHER : TXT_SWITCH_TO_ALERTS, current == SCR_ALERTS);
   DrawButton(BTN_WIFI, TXT_WIFI, current == SCR_WIFI);
   DrawButton(BTN_TIME, TXT_TIME_BUTTON, current == SCR_TIME);
+  DrawButton(BTN_DEYE, TXT_DEYE_BUTTON, current == SCR_DEYE);
 
   UpdateLocalTime();
   SetFont(F32);
@@ -103,5 +107,6 @@ ScreenId StatusBarHit(int x, int y, ScreenId current) {
   if (BTN_MODE.Hit(x, y)) return current == SCR_ALERTS ? SCR_WEATHER : SCR_ALERTS;
   if (BTN_WIFI.Hit(x, y)) return current == SCR_WIFI ? SCR_WEATHER : SCR_WIFI;
   if (BTN_TIME.Hit(x, y)) return current == SCR_TIME ? SCR_WEATHER : SCR_TIME;
+  if (BTN_DEYE.Hit(x, y)) return current == SCR_DEYE ? SCR_WEATHER : SCR_DEYE;
   return SCR_NONE;
 }

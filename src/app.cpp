@@ -13,6 +13,8 @@
 #include "alarm_sound.h"
 #include "alarm_watch.h"
 #include "alerts_screen.h"
+#include "deye_modbus.h"
+#include "deye_screen.h"
 #include "gfx.h"
 #include "lang_ua.h"
 #include "net_wifi.h"
@@ -63,6 +65,7 @@ static void DrawCurrent() {
   switch (screen) {
     case SCR_ALERTS: DrawAlertsScreen(); break;
     case SCR_REGION: DrawRegionScreen(); break;
+    case SCR_DEYE:   DrawDeyeScreen(); break;
     case SCR_WIFI:   DrawWifiScreen(); break;
     case SCR_TIME:   DrawTimeScreen(); break;
     default:         DrawWeatherScreen(); break;
@@ -161,12 +164,15 @@ void AppSetup() {
   const char *why = rr == ESP_RST_PANIC ? "PANIC" : rr == ESP_RST_TASK_WDT ? "TASK_WDT" : rr == ESP_RST_INT_WDT ? "INT_WDT"
                   : rr == ESP_RST_WDT ? "WDT" : rr == ESP_RST_BROWNOUT ? "BROWNOUT" : nullptr;
   Serial.printf("Причина перезапуску: %d %s\n", (int)rr, why ? why : "");
+  extern size_t TcmReservedBytes();  // src/tcm_guard.cpp
+  Serial.printf("TCM зарезервовано: %u байт\n", (unsigned)TcmReservedBytes());
   Splash(TXT_STARTING, why ? TXT_LAST_CRASH + " " + why : "");
   SettingsLoad();
   TimeInit();
   Serial.println("Старт: індекс регіонів тривог");
   AlarmApiInit();
   AlarmSoundInit();
+  DeyeInit();
 
   Splash(TXT_WIFI_CONNECTING + " " + Settings.wifiSsid + "...");
   if (!WifiConnect(Settings.wifiSsid, Settings.wifiPass, 15000)) {
@@ -201,6 +207,8 @@ void AppLoop() {
 
   AlarmTimer();
   AlarmSoundTick();
+  // Новий знімок інвертора (раз на 5 с) перемальовує лише свій екран
+  if (DeyeTick() && screen == SCR_DEYE) needRedraw = true;
 
   if (screen == SCR_ALERTS) {
     // Поки у своєму регіоні тривога, екран тривог сам не закривається
